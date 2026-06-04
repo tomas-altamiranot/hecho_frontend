@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-hecho-dark: #0B2A3B;
+  --color-hecho-light: #FDEAA5;
+  --color-hecho-accent: #E26A3B;
+  --color-hecho-bg: #FCFBFA;
+  --color-hecho-text: #2A3338;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'DM Sans', 'Inter', sans-serif;
+}
+
+/* Reset and base styles for the Hecho identity */
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-hecho-bg);
+  color: var(--color-hecho-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Organic styles for flat with texture */
+.organic-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(11, 42, 59, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.organic-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(11, 42, 59, 0.08);
+}
