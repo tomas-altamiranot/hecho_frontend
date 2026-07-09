@@ -1,39 +1,128 @@
 @import "tailwindcss";
 
+/* Fuentes de marca servidas localmente (licencia propia de Hecho) */
+@font-face {
+  font-family: "Halenoir Compact";
+  src: url("/fonts/halenoir-compact-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Epunda Sans";
+  src: url("/fonts/epunda-sans-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tokens del sistema de diseño oficial (claude.ai/design · proyecto Hecho).
+   Un solo lugar para toda la identidad: cambiar la marca = cambiar estas líneas. */
 @theme {
-  --color-hecho-dark: #0B2A3B;
-  --color-hecho-light: #FDEAA5;
-  --color-hecho-accent: #E26A3B;
-  --color-hecho-bg: #FCFBFA;
-  --color-hecho-text: #2A3338;
-  --font-display: 'Outfit', sans-serif;
-  --font-body: 'DM Sans', 'Inter', sans-serif;
+  --color-paper: #fbf8f1;
+  --color-navy-100: #c3ced5;
+  --color-navy-300: #6b8494;
+  --color-navy-500: #1c5069;
+  --color-navy-600: #0a3d55;
+  --color-navy-700: #002f45;
+  --color-navy-800: #002233;
+  --color-navy-900: #001a27;
+  --color-clay-100: #f4efe8;
+  --color-clay-200: #e6ddd2;
+  --color-clay-300: #d2c6b6;
+  --color-clay-400: #beae9b;
+  --color-clay-500: #a8987f;
+  --color-clay-700: #8f7f6b;
+  --color-orange-200: #fddbc9;
+  --color-orange-300: #fbbd9a;
+  --color-orange-400: #f7955f;
+  --color-orange-500: #f37736;
+  --color-orange-600: #e2612a;
+  --color-orange-700: #c9541f;
+  --color-yellow-100: #fefcee;
+  --color-yellow-200: #fef9db;
+  --color-yellow-300: #fdf5c1;
+  --color-yellow-400: #fcf1a8;
+  --color-yellow-500: #f2e58f;
+  --color-success: #4f7a4a;
+  --color-danger: #c14733;
+
+  --font-body: "Epunda Sans", system-ui, sans-serif;
+  --font-label: "Halenoir Compact", "Epunda Sans", system-ui, sans-serif;
+
+  --tracking-eyebrow: 0.18em;
+  --shadow-ink: 4px 4px 0 #002f45;
+  --shadow-soft: 0 6px 18px rgb(0 47 69 / 0.10);
+  --radius-blob: 40% 60% 62% 38% / 45% 42% 58% 55%;
 }
 
-/* Reset and base styles for the Hecho identity */
-html, body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--color-hecho-bg);
-  color: var(--color-hecho-text);
+body {
+  background: var(--color-paper);
+  color: var(--color-navy-700);
   font-family: var(--font-body);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: var(--font-display);
+/* Foco visible con la identidad — accesibilidad AA */
+:focus-visible {
+  outline: 3px solid var(--color-orange-500);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* Organic styles for flat with texture */
-.organic-card {
-  background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(11, 42, 59, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Etiqueta "eyebrow": Halenoir, tracking ancho — patrón del design system */
+.eyebrow {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-orange-700); /* orange-600 no alcanza AA sobre papel en 13px */
 }
 
-.organic-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(11, 42, 59, 0.08);
+/* Sticker de papel rasgado: EL motivo gráfico de la marca.
+   Borde irregular con clip-path; siempre ligeramente rotado. */
+.sticker {
+  display: inline-block;
+  font-family: var(--font-label);
+  padding: 0.55em 1.25em 0.6em;
+  clip-path: polygon(2% 12%, 9% 2%, 26% 6%, 45% 0%, 63% 5%, 82% 1%, 97% 9%, 100% 38%, 96% 62%, 100% 86%, 88% 99%, 64% 94%, 43% 100%, 22% 95%, 5% 99%, 0% 74%, 3% 45%);
+  rotate: -2deg;
+}
+.sticker-cream { background: var(--color-yellow-400); color: var(--color-navy-700); }
+.sticker-orange { background: var(--color-orange-500); color: var(--color-navy-800); rotate: 1.5deg; }
+.sticker-navy { background: var(--color-navy-700); color: var(--color-yellow-400); }
+
+/* Forma orgánica "blob" del design system (radius-blob) */
+.blob { border-radius: var(--radius-blob); }
+
+/* Botón primario con sombra "ink" (4px sólida navy) — firma del sistema */
+.btn-ink {
+  box-shadow: var(--shadow-ink);
+  transition: translate 140ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 140ms;
+}
+.btn-ink:hover { translate: 2px 2px; box-shadow: 2px 2px 0 #002f45; }
+.btn-ink:active { translate: 4px 4px; box-shadow: 0 0 0 #002f45; }
+
+/* Variante de la sombra ink para fondos navy: la sombra es crema */
+.btn-ink-cream { box-shadow: 4px 4px 0 var(--color-yellow-400); }
+.btn-ink-cream:hover { translate: 2px 2px; box-shadow: 2px 2px 0 var(--color-yellow-400); }
+.btn-ink-cream:active { translate: 4px 4px; box-shadow: 0 0 0 var(--color-yellow-400); }
+
+/* Cinta continua de frases de marca */
+.marquee { overflow: hidden; }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,16 +1,65 @@
-# React + Vite
+# hecho — maqueta V2 del sitio público
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Maqueta de referencia de alta fidelidad del sitio de **Hecho** (barra de arte y café, Plaza Briza, Cumbayá).
+**No es el producto final:** es la especificación viva que Tomás estudia mientras reconstruye el sistema
+desde cero, siguiendo el Plan Maestro de Desarrollo. Reglas de uso: *leerla sí, copiarla no; robarle ideas,
+no líneas; usarla como examen al final de cada fase.*
 
-Currently, two official plugins are available:
+## Levantar en una máquina nueva (~5 min)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Requisitos: Node.js 20+ (probado con 24).
 
-## React Compiler
+```bash
+npm install       # dependencias (React 19, Vite 7, Tailwind 4, Framer Motion 12)
+npm run dev       # abre http://localhost:5173
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Otros comandos:
 
-## Expanding the ESLint configuration
+```bash
+npm run build     # build de producción → dist/ (listo para Vercel)
+npm run preview   # sirve el build localmente
+npm run fotos     # regenera los WebP de src/assets/fotos desde fotos-src/
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+No hay variables de entorno obligatorias: los datos son mock. `.env.example` documenta
+`VITE_API_URL` para cuando exista el backend real.
+
+## Mapa del proyecto
+
+```
+public/fonts/          woff2 de marca (Halenoir Compact, Epunda Sans Bold) — licencia propia
+public/menu.pdf        menú real enlazado desde la sección Barra & Café
+src/index.css          TODO el sistema de diseño: @font-face + tokens @theme + clases firma
+src/data/              contenido separado del código: eventos, fotos curadas, mocks del tracker
+src/services/api.js    única puerta a los datos (hoy mock, mañana fetch real)
+src/components/        piezas reutilizables (Logo, Sticker, Button, Foto, Reveal, Tracker…)
+src/sections/          las secciones de la landing, una por archivo
+src/pages/             rutas: / (Home), /reservas (Tally página completa), /rastrea[/:codigo]
+db/                    modelo PostgreSQL: schema.sql + seed.sql + verificar.mjs (PGlite)
+scripts/               pipeline de imágenes (sharp)
+docs/                  design system, arquitectura, contrato de API, base de datos, decisiones
+```
+
+Rutas: `/` landing · `/reservas` formulario Tally embebido a página completa ·
+`/rastrea` buscador del Taza-Tracker · `/rastrea/HCH-001` deep-link (la URL de los QR).
+
+Base de datos: `node db/verificar.mjs` ejecuta el esquema PostgreSQL completo en un
+Postgres embebido (PGlite) y prueba las consultas y reglas del negocio.
+
+## Qué es real y qué es simulado
+
+| Funciona de verdad | Simulado (mock) |
+|---|---|
+| Formulario de reservas (Tally en popup, el formulario vivo) | — |
+| Menú PDF, fotos reales, fuentes y logo de marca | — |
+| Buscador del Taza-Tracker con timeline animado | Los datos de piezas (`piezas.mock.js`) |
+| — | El backend completo (ver `docs/api-contract.md`) |
+
+## Documentación
+
+- [docs/design-system.md](docs/design-system.md) — tokens, tipografía, reglas del logo y stickers
+- [docs/arquitectura-componentes.md](docs/arquitectura-componentes.md) — qué hace cada componente y por qué existe
+- [docs/api-contract.md](docs/api-contract.md) — el API que la maqueta simula (para la Fase 3)
+- [docs/base-de-datos.md](docs/base-de-datos.md) — auditoría de Notion, modelo ER, modelo relacional
+- [docs/decisiones.md](docs/decisiones.md) — mini-ADRs de cada decisión no obvia

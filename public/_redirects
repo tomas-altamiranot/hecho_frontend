@@ -1,0 +1,4 @@
+# SPA fallback para Netlify: toda ruta (por ej. /reservas, /rastrea/HCH-001)
+# sirve index.html y React Router resuelve el resto. Sin esto, recargar en
+# una ruta interna da 404.
+/*  /index.html  200
