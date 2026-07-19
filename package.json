@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "fotos": "node scripts/optimize-images.mjs"
+    "fotos": "node scripts/optimize-images.mjs",
+    "fotos:consolidar": "node scripts/consolidar-fotos.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.0.0",

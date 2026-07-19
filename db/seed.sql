@@ -20,21 +20,5 @@ VALUES (1, '2026-07-16', '10:30', 3, 'sesion_libre', 'ceramica_quema', '15_20', 
 INSERT INTO reservas (cliente_id, evento_id, fecha, hora_inicio, num_personas, tipo, taller, combo, tally_event_id)
 VALUES (2, 1, '2026-07-25', '15:00', 4, 'sesion_guiada', 'bordado', 'ninguno', 'evt-demo-002');
 
--- Piezas con su historial completo de estados
-INSERT INTO piezas (codigo, cliente_id, reserva_id, tipo) VALUES
-  ('HCH-001', 4, NULL, 'Taza pintada con esmaltes'),
-  ('HCH-002', 3, NULL, 'Plato de cerámica de quema'),
-  ('HCH-003', 2, 2,    'Personaje modelado desde cero'),
-  ('HCH-004', 1, 1,    'Vajilla familiar (4 piezas)');
-
-INSERT INTO piezas_estados (pieza_id, estado, registrado_en) VALUES
-  (1, 'registrada',         '2026-06-20 12:00-05'),
-  (1, 'secando',            '2026-06-22 09:00-05'),
-  (1, 'en_horno',           '2026-06-28 10:00-05'),
-  (1, 'lista_para_retirar', '2026-07-02 16:00-05'),
-  (2, 'registrada',         '2026-06-29 15:00-05'),
-  (2, 'secando',            '2026-07-01 09:00-05'),
-  (2, 'en_horno',           '2026-07-05 10:00-05'),
-  (3, 'registrada',         '2026-07-03 17:00-05'),
-  (3, 'secando',            '2026-07-05 09:00-05'),
-  (4, 'registrada',         '2026-07-06 13:00-05');
+-- (18 jul 2026) Las piezas del Taza-Tracker salieron del MVP; su seed de
+-- ejemplo quedó preservado en docs/futuro-taza-tracker.md.

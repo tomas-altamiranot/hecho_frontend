@@ -34,35 +34,33 @@ Es una sola tabla con 21 columnas. Lo que encontré:
 Primero se piensa en **cosas del mundo real** y cómo se relacionan — sin pensar en tablas.
 
 Las entidades de Hecho: **Cliente** (quien visita y crea), **Reserva** (una visita
-agendada), **Evento** (un taller de la agenda pública), **Pieza** (una obra física en
-proceso de quema) y **EstadoDePieza** (cada transición del horno, con fecha).
+agendada) y **Evento** (un taller de la agenda pública).
+
+> Alcance (18 jul 2026): las entidades **Pieza** y **EstadoDePieza** del Taza-Tracker
+> salieron del MVP; su modelo completo está preservado en
+> [`futuro-taza-tracker.md`](./futuro-taza-tracker.md).
 
 ```mermaid
 erDiagram
     CLIENTE ||--o{ RESERVA : "hace"
-    CLIENTE ||--o{ PIEZA : "es autor de"
     EVENTO  |o--o{ RESERVA : "convoca"
-    RESERVA |o--o{ PIEZA : "origina"
-    PIEZA   ||--|{ ESTADO_DE_PIEZA : "atraviesa"
 
     CLIENTE { text nombre  text telefono_unico  text email }
     RESERVA { date fecha  time hora_inicio  int num_personas  enum tipo  enum estado }
     EVENTO  { text nombre  timestamptz fecha_hora  numeric precio  int cupo_minimo }
-    PIEZA   { text codigo_HCH  text tipo }
-    ESTADO_DE_PIEZA { enum estado  timestamptz registrado_en  text registrado_por }
 ```
 
 Cómo leer las cardinalidades (notación pata de gallo):
 
 - `CLIENTE ||--o{ RESERVA`: un cliente hace **cero o muchas** reservas; toda reserva pertenece a **exactamente un** cliente.
 - `EVENTO |o--o{ RESERVA`: una reserva **puede** (o no) estar ligada a un taller de agenda.
-- `PIEZA ||--|{ ESTADO_DE_PIEZA`: toda pieza tiene **al menos un** estado (nace "registrada").
 
 Dos decisiones conceptuales importantes:
 
-1. **El estado de la pieza es una entidad, no un atributo.** Guardar solo "estado actual"
-   (como hacía la maqueta V1) borra la historia. Guardar cada transición permite el timeline
-   público, y de regalo, medir cuánto tarda cada etapa del horno.
+1. **El historial importa más que el estado.** El ciclo de vida de una reserva
+   (pendiente → esperando pago → confirmada → …) se conserva como enum heredado de
+   Notion; si un día hace falta auditar transiciones, el patrón "estado como entidad"
+   ya está diseñado (ver el modelo de piezas preservado).
 2. **Reserva tiene dos "sabores"** (libre/guiada) con atributos que se excluyen mutuamente.
    Es un *subtipo*: se modela con una regla, no con dos tablas (ver §3).
 
@@ -82,9 +80,6 @@ reservas(id PK, cliente_id FK→clientes, evento_id FK→eventos NULL,
          tipo, material NULL, presupuesto NULL, taller NULL, ocasion NULL,
          decoracion, combo, precio_estimado, precio_final, notas,
          estado, tally_event_id UNIQUE, creado_en)
-piezas(id PK, codigo UNIQUE, cliente_id FK→clientes, reserva_id FK→reservas NULL,
-       tipo, notas, creado_en)
-piezas_estados(id PK, pieza_id FK→piezas, estado, registrado_en, registrado_por)
 ```
 
 Cada hallazgo de la auditoría, resuelto por diseño:
@@ -97,17 +92,17 @@ Cada hallazgo de la auditoría, resuelto por diseño:
 | Selects desincronizados | `ENUM`s con el vocabulario completo del formulario Tally |
 | Ramas sin regla | `CHECK rama_de_reserva_valida`: libre⇒material, guiada⇒taller — la DB es la guardiana |
 | Webhooks repetidos | `tally_event_id UNIQUE`: si Tally reenvía el evento, no nacen reservas gemelas |
-| Estado actual vs. historia | `piezas_estados` (historial) + vista `v_seguimiento` (estado derivado) |
 
 ## 4. Implementación y verificación
 
 - [`db/schema.sql`](../db/schema.sql) — DDL completo con comentarios del porqué.
 - [`db/seed.sql`](../db/seed.sql) — datos de ejemplo (espejo de los mocks y de Notion).
 - [`db/verificar.mjs`](../db/verificar.mjs) — ejecuta todo en un Postgres embebido y
-  demuestra: el timeline del tracker, la vista de estado actual, el historial de un
-  cliente con JOIN, y **cuatro inserciones inválidas rechazadas** por las restricciones.
+  demuestra: la agenda pública, el historial de un cliente con JOIN, las reservas
+  ligadas a talleres, y **cuatro inserciones inválidas rechazadas** por las restricciones.
 
-Ejecutado el 7 jul 2026: ✓ sin errores, 4/4 reglas de negocio defendidas.
+Ejecutado el 7 jul 2026 (revalidado el 18 jul tras la salida del Taza-Tracker):
+✓ sin errores, 4/4 reglas de negocio defendidas.
 
 Para producción (Fase 3 del Plan Maestro): crear base en Neon, correr `schema.sql`,
 y conectar el backend con Prisma — cuyo esquema se *deriva* de este SQL, no al revés.

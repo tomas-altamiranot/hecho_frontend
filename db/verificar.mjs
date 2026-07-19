@@ -10,18 +10,17 @@ await db.exec(await readFile(new URL('./seed.sql', import.meta.url), 'utf8'))
 console.log('✓ schema + seed ejecutados sin errores\n')
 
 const consultas = [
-  ['Timeline público de HCH-002 (el endpoint del tracker)', `
-    SELECT e.estado, e.registrado_en::date AS fecha
-    FROM piezas p JOIN piezas_estados e ON e.pieza_id = p.id
-    WHERE p.codigo = 'HCH-002' ORDER BY e.registrado_en`],
-  ['Estado actual de cada pieza (vista v_seguimiento)', `
-    SELECT codigo, artista, estado_actual FROM v_seguimiento ORDER BY codigo`],
-  ['Historial de Elena: sus reservas y sus piezas con un JOIN', `
-    SELECT c.nombre, r.fecha, r.tipo, p.codigo
+  ['Agenda pública (lo que servirá GET /api/eventos)', `
+    SELECT nombre, categoria, fecha_hora::date AS fecha, precio_por_persona
+    FROM eventos WHERE publicado ORDER BY fecha_hora`],
+  ['Historial de Elena: sus reservas con un JOIN', `
+    SELECT c.nombre, r.fecha, r.tipo, r.estado
     FROM clientes c
     LEFT JOIN reservas r ON r.cliente_id = c.id
-    LEFT JOIN piezas  p ON p.cliente_id = c.id
     WHERE c.telefono = '+593995654561'`],
+  ['Reservas ligadas a talleres de la agenda', `
+    SELECT r.fecha, r.num_personas, e.nombre AS taller
+    FROM reservas r JOIN eventos e ON e.id = r.evento_id`],
 ]
 
 for (const [titulo, sql] of consultas) {
@@ -33,7 +32,7 @@ for (const [titulo, sql] of consultas) {
 const invalidos = [
   ['sesión libre sin material', `INSERT INTO reservas (cliente_id, fecha, hora_inicio, num_personas, tipo) VALUES (1,'2026-08-01','10:00',2,'sesion_libre')`],
   ['taller guiado con 2 personas (mínimo 4)', `INSERT INTO reservas (cliente_id, fecha, hora_inicio, num_personas, tipo, taller) VALUES (1,'2026-08-01','10:00',2,'sesion_guiada','velas')`],
-  ['código de pieza mal formado', `INSERT INTO piezas (codigo, cliente_id, tipo) VALUES ('TAZA-1', 1, 'x')`],
+  ['webhook de Tally repetido (tally_event_id duplicado)', `INSERT INTO reservas (cliente_id, fecha, hora_inicio, num_personas, tipo, material, tally_event_id) VALUES (1,'2026-08-01','10:00',2,'sesion_libre','madera','evt-demo-001')`],
   ['teléfono de cliente duplicado', `INSERT INTO clientes (nombre, telefono) VALUES ('Otra Elena', '+593995654561')`],
 ]
 console.log('— Reglas de negocio que la DB rechaza sola:')

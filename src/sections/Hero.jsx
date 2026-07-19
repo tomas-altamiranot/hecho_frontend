@@ -45,7 +45,7 @@ export default function Hero() {
         </p>
         <div className="flex flex-wrap gap-4 justify-center">
           <Button as={Link} to="/reservas" className="text-lg">Reservar mi espacio</Button>
-          <Button as={Link} to="/rastrea" variant="ghost">Rastrear mi pieza</Button>
+          <Button as={Link} to="/#agenda" variant="ghost">Ver la agenda</Button>
         </div>
       </div>
     </section>

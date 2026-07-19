@@ -34,9 +34,9 @@ CREATE TYPE estado_reserva AS ENUM (
   'pendiente_revision', 'esperando_pago', 'confirmada', 'cancelada', 'completada'
 );
 
-CREATE TYPE estado_pieza AS ENUM (
-  'registrada', 'secando', 'en_horno', 'lista_para_retirar', 'retirada'
-);
+-- NOTA (18 jul 2026): el rastreo de piezas (Taza-Tracker) salió del MVP.
+-- Su modelo (enum estado_pieza, tablas piezas y piezas_estados, vista
+-- v_seguimiento) queda preservado en docs/futuro-taza-tracker.md.
 
 -- ---------- Entidades ----------
 
@@ -98,44 +98,7 @@ CREATE TABLE reservas (
   CONSTRAINT taller_minimo_personas CHECK (tipo = 'sesion_libre' OR num_personas >= 4)
 );
 
-CREATE TABLE piezas (
-  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  codigo      text NOT NULL UNIQUE CHECK (codigo ~ '^HCH-[0-9]{3,}$'),
-  cliente_id  bigint NOT NULL REFERENCES clientes(id),
-  reserva_id  bigint REFERENCES reservas(id),  -- de qué visita nació la pieza (si se sabe)
-  tipo        text NOT NULL,                   -- descripción legible: "Taza pintada con esmaltes"
-  notas       text,
-  creado_en   timestamptz NOT NULL DEFAULT now()
-);
-
--- Historial de estados: cada transición queda registrada con fecha y autor.
--- El estado "actual" no se guarda en piezas — se deriva (ver vista). Así es
--- imposible que el estado y su historia se contradigan.
-CREATE TABLE piezas_estados (
-  id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  pieza_id       bigint NOT NULL REFERENCES piezas(id) ON DELETE CASCADE,
-  estado         estado_pieza NOT NULL,
-  registrado_en  timestamptz NOT NULL DEFAULT now(),
-  registrado_por text NOT NULL DEFAULT 'staff'
-);
-
 -- ---------- Índices ----------
 -- Las llaves foráneas no se indexan solas; estas consultas serán diarias.
 CREATE INDEX idx_reservas_cliente ON reservas(cliente_id);
 CREATE INDEX idx_reservas_fecha   ON reservas(fecha);
-CREATE INDEX idx_piezas_cliente   ON piezas(cliente_id);
-CREATE INDEX idx_estados_pieza    ON piezas_estados(pieza_id, registrado_en);
-
--- ---------- Vistas ----------
--- El endpoint público GET /api/seguimiento/:codigo lee de aquí.
-CREATE VIEW v_seguimiento AS
-SELECT
-  p.codigo,
-  p.tipo,
-  c.nombre AS artista,           -- solo nombre de pila: privacidad por diseño
-  (SELECT e.estado FROM piezas_estados e
-    WHERE e.pieza_id = p.id
-    ORDER BY e.registrado_en DESC LIMIT 1) AS estado_actual,
-  p.id AS pieza_id
-FROM piezas p
-JOIN clientes c ON c.id = p.cliente_id;

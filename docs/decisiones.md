@@ -40,7 +40,7 @@ Decisión original: no incluirlos.
 **Superado (7 jul):** Tomás pidió que Reservas y Rastrea fueran páginas propias — un motivo real. Ver ADR-M9. Sigue sin haber estado global: no hace falta.
 Lección de este ADR: las decisiones no son eternas; se revierten cuando aparece la necesidad que faltaba, y se deja el rastro.
 
-## ADR-M9 · React Router con /reservas y /rastrea como páginas
+## ADR-M9 · React Router con /reservas y /rastrea como páginas — AJUSTADO por ADR-M15
 Contexto: reservar y rastrear son *tareas* (el usuario llega a hacer algo concreto), no paradas del scroll. Además los QR de las etiquetas necesitan una URL directa por pieza.
 Opciones: anclas en la landing (V1 de esta maqueta) vs. rutas propias.
 **Decisión:** `BrowserRouter` con `/`, `/reservas`, `/rastrea` y `/rastrea/:codigo` (deep-link para QR). Las secciones informativas siguen siendo anclas (`/#agenda`) resueltas por un `ScrollManager`.
@@ -70,6 +70,12 @@ Consecuencia: el contraste del formulario lo garantiza Tally (donde se diseñó)
 Contexto: el sistema de diseño incluye una página de inspiración con conceptos propios.
 **Decisión:** adoptar tres — el marquee de frases de marca ("less perfecto ✳ more hecho"), la sección "Crea arte como una receta" (3 pasos), y el cierre "Nada está completo hasta que está hecho.". Se descartó su agenda con precios variables ($22–$32) porque el negocio hoy usa tarifa única de $30.
 Consecuencia: la landing gana ritmo (cinta + pasos) sin perder la estructura de 6 secciones del documento de visión.
+
+## ADR-M15 · El Taza-Tracker sale del MVP (18 jul 2026)
+Contexto: el rastreo de piezas exigía disciplina operativa diaria (actualizar estados en el taller) y generación/impresión de QR — sin dominio propio confirmado. Elena y Sol lo descartaron por diseño y fricción logística.
+Opciones: mantenerlo como "beta" a medias; borrarlo del todo; o retirarlo preservando el diseño.
+**Decisión:** retirarlo del código, el esquema y el contrato, preservando el diseño completo en `docs/futuro-taza-tracker.md` (API, modelo de datos, UX y checklist de reactivación). El MVP prioriza catálogo, agenda y reservas.
+Consecuencia: `/rastrea` desaparece (queda `/` y `/reservas`); el schema pierde `piezas`/`piezas_estados`; la tarjeta del cierre ahora invita a la Agenda. Si el rastreo vuelve, no se rediseña: se reactiva.
 
 ## ADR-M8 · Logo como SVG inline vía `?raw`
 Contexto: el wordmark debe teñirse (navy sobre papel, crema sobre navy); `<img src=svg>` no permite `currentColor`.

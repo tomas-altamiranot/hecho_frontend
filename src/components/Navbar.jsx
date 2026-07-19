@@ -3,13 +3,12 @@ import Logo from './Logo.jsx'
 import Button from './Button.jsx'
 
 /* Las secciones de la landing se enlazan como /#ancla (funcionan desde
-   cualquier página gracias al ScrollManager); Rastrea es página propia. */
+   cualquier página gracias al ScrollManager). */
 const enlaces = [
   ['/#esencia', 'Esencia'],
   ['/#lienzos', 'Lienzos'],
   ['/#barra', 'Barra & Café'],
   ['/#agenda', 'Agenda'],
-  ['/rastrea', 'Rastrea'],
 ]
 
 export default function Navbar() {

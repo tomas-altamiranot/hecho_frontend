@@ -20,10 +20,13 @@ Otros comandos:
 npm run build     # build de producción → dist/ (listo para Vercel)
 npm run preview   # sirve el build localmente
 npm run fotos     # regenera los WebP de src/assets/fotos desde fotos-src/
+npm run fotos:consolidar -- --entrada fotos-crudas --dry
+                  # consolida fotos crudas → public/assets/images (WebP 1:1/16:9,
+                  # <200 KB, sin EXIF, renombrado secuencial; ver scripts/consolidar-fotos.mjs)
 ```
 
-No hay variables de entorno obligatorias: los datos son mock. `.env.example` documenta
-`VITE_API_URL` para cuando exista el backend real.
+No hay variables de entorno obligatorias: los datos son archivos estáticos. `.env.example`
+documenta `VITE_API_URL` para cuando exista el backend real.
 
 ## Mapa del proyecto
 
@@ -31,18 +34,20 @@ No hay variables de entorno obligatorias: los datos son mock. `.env.example` doc
 public/fonts/          woff2 de marca (Halenoir Compact, Epunda Sans Bold) — licencia propia
 public/menu.pdf        menú real enlazado desde la sección Barra & Café
 src/index.css          TODO el sistema de diseño: @font-face + tokens @theme + clases firma
-src/data/              contenido separado del código: eventos, fotos curadas, mocks del tracker
-src/services/api.js    única puerta a los datos (hoy mock, mañana fetch real)
-src/components/        piezas reutilizables (Logo, Sticker, Button, Foto, Reveal, Tracker…)
+src/data/              contenido separado del código: eventos, fotos curadas, ilustraciones
+src/services/api.js    única puerta a los datos (hoy estáticos, mañana fetch real)
+src/components/        piezas reutilizables (Logo, Sticker, Button, Foto, Reveal…)
 src/sections/          las secciones de la landing, una por archivo
-src/pages/             rutas: / (Home), /reservas (Tally página completa), /rastrea[/:codigo]
+src/pages/             rutas: / (Home), /reservas (Tally página completa)
 db/                    modelo PostgreSQL: schema.sql + seed.sql + verificar.mjs (PGlite)
 scripts/               pipeline de imágenes (sharp)
 docs/                  design system, arquitectura, contrato de API, base de datos, decisiones
 ```
 
-Rutas: `/` landing · `/reservas` formulario Tally embebido a página completa ·
-`/rastrea` buscador del Taza-Tracker · `/rastrea/HCH-001` deep-link (la URL de los QR).
+Rutas: `/` landing · `/reservas` formulario Tally embebido a página completa.
+
+> El Taza-Tracker (rastreo de piezas con QR) salió del MVP el 18 jul 2026; su diseño
+> completo quedó preservado en [docs/futuro-taza-tracker.md](docs/futuro-taza-tracker.md).
 
 Base de datos: `node db/verificar.mjs` ejecuta el esquema PostgreSQL completo en un
 Postgres embebido (PGlite) y prueba las consultas y reglas del negocio.
@@ -53,7 +58,7 @@ Postgres embebido (PGlite) y prueba las consultas y reglas del negocio.
 |---|---|
 | Formulario de reservas (Tally en popup, el formulario vivo) | — |
 | Menú PDF, fotos reales, fuentes y logo de marca | — |
-| Buscador del Taza-Tracker con timeline animado | Los datos de piezas (`piezas.mock.js`) |
+| — | La agenda lee `data/eventos.js` (en Fase 3: `GET /api/eventos`) |
 | — | El backend completo (ver `docs/api-contract.md`) |
 
 ## Documentación
